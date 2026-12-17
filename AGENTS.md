@@ -1,41 +1,75 @@
 # AGENTS.md
 
-## NestJS
+## Этот проект
 
-This app's version of NestJS is likely newer than what you know. https://docs.nestjs.com/llms.txt indexes its documentation, with a markdown page per chapter.
+NestJS 12, ESM, Sequelize, PostgreSQL в одном контейнере Docker. Документация Nest новее, чем память модели: оглавление на https://docs.nestjs.com/llms.txt, глава — это её адрес плюс `.md`.
 
-The official NestJS agent skills are installed with `npx @nestjs/skills add --agent cursor`, which also updates them: the mistakes agents make in Nest apps, with recipes checked on the released packages. An agent loads a skill when a task matches it.
+Официальные навыки Nest стоят в `.cursor/skills`. Их ставит и обновляет `npx @nestjs/skills add --agent cursor`. Если задача совпала с навыком, читай навык и следуй ему.
 
-Nest has first-party packages for these, so check them before adding another library or writing your own:
+Пакеты Nest из списка ниже бери, когда задача до них дошла. Не ставь пакет из роадмапа заранее и не пиши свою библиотеку вместо штатной.
 
-- Databases: [`@nestjs/typeorm`](https://docs.nestjs.com/data/typeorm.md), [`@nestjs/drizzle`](https://docs.nestjs.com/data/drizzle.md), [`@nestjs/mongoose`](https://docs.nestjs.com/data/mongodb.md), [`@nestjs/sequelize`](https://docs.nestjs.com/data/sequelize.md).
-- OpenAPI: [`@nestjs/swagger`](https://docs.nestjs.com/openapi/introduction.md). GraphQL: [`@nestjs/graphql`](https://docs.nestjs.com/graphql/quick-start.md). WebSockets: [`@nestjs/websockets`](https://docs.nestjs.com/websockets/gateways.md). Microservices: [`@nestjs/microservices`](https://docs.nestjs.com/microservices/basics.md).
-- Sign-in: [`@nestjs/authentication`](https://docs.nestjs.com/security/authentication.md). Permissions: [`@nestjs/authorization`](https://docs.nestjs.com/security/authorization.md). Rate limiting: [`@nestjs/throttler`](https://docs.nestjs.com/security/rate-limiting.md).
-- Configuration: [`@nestjs/config`](https://docs.nestjs.com/application/configuration.md). Caching: [`@nestjs/cache-manager`](https://docs.nestjs.com/data/caching.md). Health checks: [`@nestjs/terminus`](https://docs.nestjs.com/reliability/terminus.md). Events inside the app: [`@nestjs/event-emitter`](https://docs.nestjs.com/application/events.md).
-- Email: [`@nestjs/mail`](https://docs.nestjs.com/application/mail.md). Files, S3 included: [`@nestjs/storage`](https://docs.nestjs.com/application/file-storage.md). Translations: [`@nestjs/i18n`](https://docs.nestjs.com/application/i18n.md).
-- Retries, timeouts and circuit breakers: [`@nestjs/resilience`](https://docs.nestjs.com/reliability/resilience.md).
-- Idempotency keys: [`@nestjs/idempotency`](https://docs.nestjs.com/reliability/idempotency.md). Transactional outbox: [`@nestjs/outbox`](https://docs.nestjs.com/reliability/outbox.md). Sending and receiving webhooks: [`@nestjs/webhooks`](https://docs.nestjs.com/http/webhooks.md).
-- Queues: [`@nestjs/bullmq`](https://docs.nestjs.com/application/queues.md). Scheduled jobs: [`@nestjs/schedule`](https://docs.nestjs.com/application/task-scheduling.md).
-- Running a scheduled job on one instance, and locks: [`@nestjs/locks`](https://docs.nestjs.com/reliability/locks.md). Processes that take days: [`@nestjs/workflows`](https://docs.nestjs.com/reliability/workflows.md).
-- Language models, tools and agents: [`@nestjs/ai`](https://docs.nestjs.com/ai/overview.md). MCP servers: [`@nestjs/mcp`](https://docs.nestjs.com/mcp/overview.md).
+- Базы: [`@nestjs/sequelize`](https://docs.nestjs.com/data/sequelize.md) — это выбранный вариант. Остальные штатные интеграции: [`@nestjs/typeorm`](https://docs.nestjs.com/data/typeorm.md), [`@nestjs/drizzle`](https://docs.nestjs.com/data/drizzle.md), [`@nestjs/mongoose`](https://docs.nestjs.com/data/mongodb.md).
+- Конфиг: [`@nestjs/config`](https://docs.nestjs.com/application/configuration.md).
+- OpenAPI: [`@nestjs/swagger`](https://docs.nestjs.com/openapi/introduction.md). GraphQL: [`@nestjs/graphql`](https://docs.nestjs.com/graphql/quick-start.md). WebSockets: [`@nestjs/websockets`](https://docs.nestjs.com/websockets/gateways.md). Микросервисы: [`@nestjs/microservices`](https://docs.nestjs.com/microservices/basics.md).
+- Вход: [`@nestjs/authentication`](https://docs.nestjs.com/security/authentication.md). Права: [`@nestjs/authorization`](https://docs.nestjs.com/security/authorization.md). Лимит запросов: [`@nestjs/throttler`](https://docs.nestjs.com/security/rate-limiting.md).
+- Кэш: [`@nestjs/cache-manager`](https://docs.nestjs.com/data/caching.md). Проверки живости: [`@nestjs/terminus`](https://docs.nestjs.com/reliability/terminus.md). События внутри приложения: [`@nestjs/event-emitter`](https://docs.nestjs.com/application/events.md).
+- Почта: [`@nestjs/mail`](https://docs.nestjs.com/application/mail.md). Файлы, включая S3: [`@nestjs/storage`](https://docs.nestjs.com/application/file-storage.md). Переводы: [`@nestjs/i18n`](https://docs.nestjs.com/application/i18n.md).
+- Повторы и таймауты: [`@nestjs/resilience`](https://docs.nestjs.com/reliability/resilience.md). Ключи идемпотентности: [`@nestjs/idempotency`](https://docs.nestjs.com/reliability/idempotency.md). Исходящие события: [`@nestjs/outbox`](https://docs.nestjs.com/reliability/outbox.md). Вебхуки: [`@nestjs/webhooks`](https://docs.nestjs.com/http/webhooks.md).
+- Очереди: [`@nestjs/bullmq`](https://docs.nestjs.com/application/queues.md). Расписание: [`@nestjs/schedule`](https://docs.nestjs.com/application/task-scheduling.md). Блокировки: [`@nestjs/locks`](https://docs.nestjs.com/reliability/locks.md). Долгие процессы: [`@nestjs/workflows`](https://docs.nestjs.com/reliability/workflows.md).
+- Модели: [`@nestjs/ai`](https://docs.nestjs.com/ai/overview.md). MCP: [`@nestjs/mcp`](https://docs.nestjs.com/mcp/overview.md).
 
-Validation works with Zod, Valibot, ArkType or any other Standard Schema library, with no classes or decorator metadata: `StandardSchemaValidationPipe` with `@Body({ schema })` or `@Param('id', { schema })` (https://docs.nestjs.com/application/validation.md). `class-validator` still works, through `ValidationPipe`.
+Проект на ESM. Импорты своих файлов заканчиваются на `.js`. `__dirname` нет, нужен `import.meta.dirname`. Тесты на Vitest: `vi.fn()`, не `jest.fn()`. Sequelize уже содержит свои типы, пакет `@types/sequelize` не ставить.
 
-`NodeAdapter` from `@nestjs/platform-node` is the fastest HTTP adapter, ahead of Fastify (https://docs.nestjs.com/http/performance.md).
+`src/main.ts` читает `PORT` до создания приложения. Если порта нет, процесс падает с ошибкой. Подставлять `3000` самому нельзя. `ConfigModule` к этому моменту ещё не работает, поэтому порт попадает в процесс из скрипта `--env-file`.
 
-A route handler can return a web `Response`, a `ReadableStream` or an async generator, and Nest streams it as it's produced (https://docs.nestjs.com/http/streaming-responses.md).
+## Как собрано приложение
 
-Nest's packages are ESM only, and this project is ESM too: relative imports end in `.js`, `__dirname` doesn't exist (use `import.meta.dirname`), and tests run on Vitest, so mocks are `vi.fn()`, not `jest.fn()`.
+`AppModule` только собирает приложение. Он подключает конфиг и импортирует доменные модули. Своих контроллеров и сервисов у него нет. Учебные `app.controller.ts`, `app.service.ts` и `src/app.controller.spec.ts` удалены.
 
-In this project, `src/main.ts` creates the app and listens on `PORT` (3000 by default), `src/app.module.ts` is the root module that imports the others, and `AppController` and `AppService` are samples. Unit tests sit beside the code as `*.spec.ts` and the e2e test is in `test/`; Vitest runs them (`npm test`, `npm run test:e2e`).
+Доменный модуль — одна папка. Его создают через Nest CLI: `nest g module`, затем `nest g controller` и `nest g service` с `--no-spec`. Контроллер до модуля не генерировать: CLI иначе пропишет его в `AppModule`.
 
-When a task says how to test, follow it. When it says nothing, cover the behaviour you change with focused tests rather than adding broad e2e suites.
+Сейчас есть модуль `src/users`: `UsersModule`, `UsersController`, `UsersService`, модель `User` в `user.model.ts`. Таблица называется `users`.
 
-## Production data: NestJS Observe
+Модель регистрируется в своём модуле:
 
-This app's production telemetry - traces, errors, logs and metrics - goes to [NestJS Observe](https://observe.nestjs.com). Until `ObserveModule` is registered in `src/app.module.ts`, nothing is sent: `npx @nestjs/observe link` sets it up in one step - it installs `@nestjs/observe`, wires it into the app, and writes the key pair (`OBSERVE_APP_KEY`, `OBSERVE_APP_SECRET`) to `.env`.
+```typescript
+SequelizeModule.forFeature([User])
+```
 
-When a task depends on how the app behaves in production - an error users hit, a slow endpoint, a failing job, whether a release made things worse - work from that data, not from the code alone:
+Корневой `src/config/database.config.ts` только описывает подключение к PostgreSQL: хост, порт, пользователь, пароль, имя базы, `autoLoadModels: true`, `models: []`. Доменные модели он не импортирует.
 
-- The Observe MCP server answers those questions directly: errors with their traces and logs, slow operations, jobs, and what a release changed (`find_regressions`, `diff_release`). It is included on the Pro plan and above. In Claude Code: `claude mcp add observe --transport http https://observe-api.nestjs.com/mcp`, and the client opens a browser to approve. Other clients: https://www.observe.nestjs.com/documentation/mcp
-- Without it, the user can open the request or error in the Observe dashboard and click **Copy agent prompt**, which hands over that page's trace, stack and logs as text.
+`forFeature` и `autoLoadModels` работают вместе. `forFeature` регистрирует модель в модуле, чтобы её можно было внедрить в сервис. `autoLoadModels` подхватывает такие модели в корневой Sequelize.
+
+`synchronize` не писать. Пока `autoLoadModels: true` и флаг не задан, `@nestjs/sequelize` сам вызывает `sync()` при старте и создаёт недостающие таблицы. Если `autoLoadModels` выключить, этот автоматический `sync()` тоже пропадёт. Когда появятся миграции, явно поставить `synchronize: false`.
+
+Подключение собирается так: `ConfigModule.forRoot` загружает `database.config.ts`, `SequelizeModule.forRootAsync(databaseConfig.asProvider())` отдаёт этот объект Sequelize. Отдельный клиент базы и обёртку вокруг Sequelize не писать.
+
+## Окружение
+
+Два файла в корне, оба в `.gitignore`:
+
+- `.development.env`, в нём `NODE_ENV=development`
+- `.production.env`, в нём `NODE_ENV=production`
+
+Скрипты задают режим через `cross-env` и сразу указывают файл: `--env-file .development.env` или `--env-file=.production.env`. `ConfigModule` выбирает тот же файл по `NODE_ENV`: `` `.${process.env.NODE_ENV}.env` ``.
+
+Переменная, которую `cross-env` уже поставил, из файла заново не перезаписывается. Поэтому режим в скрипте и в файле должен совпадать.
+
+В `docker-compose.yml` нет `env_file`. Compose для подстановки `${POSTGRES_PORT}` и остальных переменных в самом файле по умолчанию читает `.env`. `env_file` у сервиса этого не заменяет: он только передаёт переменные внутрь контейнера. Локальный запуск контейнера обязателен так: `docker compose --env-file .development.env up -d`. Снаружи порт базы берётся из `POSTGRES_PORT` (сейчас 5433, потому что 5432 занят). Внутри контейнера порт 5432.
+
+## Правила кода
+
+- Лишние проверки, фолбэки и обёртки не вносить вместе с запрошенной задачей. Сначала предложить изменение и дождаться согласия; не вносить его без согласия. Саму запрошенную задачу делать сразу.
+- Не писать ленивое создание клиента: `let client; function getClient() { if (client) return client; ... }`. Если нужен один экземпляр на процесс, его создают сразу на уровне модуля. Для этого проекта клиент базы — штатные `SequelizeModule.forRoot` и `forFeature`, не самодельная обёртка. Пример формы для другого ORM, Prisma в проекте нет: `const adapter = new PrismaPg({ connectionString }); export const prisma = new PrismaClient({ adapter });`.
+- Не использовать `as` без необходимости. Если хватает обычного типа, дженерика или вывода, обходиться ими. Если без `as` никак, сначала спросить.
+- Не добавлять проверки редких случаев, если об этом не просили.
+- Не оборачивать в `try/catch`, если ошибку уже обрабатывают выше или отсутствие записи закрыто предыдущим поиском.
+- Не складывать лишние слои и цепочки middleware. Код читается сверху вниз. Если можно проще, делать проще.
+- Комментарии в коде не писать, если не просили.
+- Не менять файлы, которые к задаче не относятся.
+- DTO, валидацию и тесты не добавлять, пока не попросили. Валидация, когда до неё дойдут, в Nest делается через Zod, Valibot, ArkType (`StandardSchemaValidationPipe` и `@Body({ schema })`) или через `class-validator` и `ValidationPipe`.
+- `AGENTS.md` — живой документ. При изменении архитектуры, конфигурации или правил работы обновлять его.
+
+## Наблюдение в проде
+
+Observe пока не подключён. Не ставить его, пока об этом не попросили. Если подключим, ключи будут записываться в актуальный env-файл (`.development.env` или `.production.env`), а не в `.env`.
