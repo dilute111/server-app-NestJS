@@ -20,7 +20,7 @@ NestJS 12, ESM, Sequelize, PostgreSQL в одном контейнере Docker.
 
 Проект на ESM. Импорты своих файлов заканчиваются на `.js`. `__dirname` нет, нужен `import.meta.dirname`. Тесты на Vitest: `vi.fn()`, не `jest.fn()`. Sequelize уже содержит свои типы, пакет `@types/sequelize` не ставить.
 
-`src/main.ts` читает `PORT` до создания приложения. Если порта нет, процесс падает с ошибкой. Подставлять `3000` самому нельзя. `ConfigModule` к этому моменту ещё не работает, поэтому порт попадает в процесс из скрипта `--env-file`.
+`src/main.ts` читает `PORT` до создания приложения и передаёт его в `app.listen`. Отдельной проверки, что порт задан, нет. Порт лежит в `.development.env` и `.production.env`, скрипты загружают нужный файл через `--env-file`. Подставлять `3000` самому нельзя.
 
 ## Как собрано приложение
 
@@ -43,6 +43,8 @@ SequelizeModule.forFeature([User])
 `synchronize` не писать. Пока `autoLoadModels: true` и флаг не задан, `@nestjs/sequelize` сам вызывает `sync()` при старте и создаёт недостающие таблицы. Если `autoLoadModels` выключить, этот автоматический `sync()` тоже пропадёт. Когда появятся миграции, явно поставить `synchronize: false`.
 
 Подключение собирается так: `ConfigModule.forRoot` загружает `database.config.ts`, `SequelizeModule.forRootAsync(databaseConfig.asProvider())` отдаёт этот объект Sequelize. Отдельный клиент базы и обёртку вокруг Sequelize не писать.
+
+Документация REST — `@nestjs/swagger`. Страница открывается на `/api/docs` и включается только когда `NODE_ENV` не `production`. Поля DTO и моделей в документ попадают через плагин в `nest-cli.json`. Плагин смотрит файлы с суффиксами `.dto.ts`, `.entity.ts` и `.model.ts`. Декораторы `@ApiProperty` на каждое поле не ставить, пока плагин видит этот файл.
 
 ## Окружение
 
