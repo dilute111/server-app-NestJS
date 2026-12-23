@@ -28,7 +28,7 @@ NestJS 12, ESM, Sequelize, PostgreSQL в одном контейнере Docker.
 
 Доменный модуль — одна папка. Его создают через Nest CLI: `nest g module`, затем `nest g controller` и `nest g service` с `--no-spec`. Контроллер до модуля не генерировать: CLI иначе пропишет его в `AppModule`.
 
-Сейчас есть модуль `src/users`: `UsersModule`, `UsersController`, `UsersService`, модель `User` в `user.model.ts`. Таблица называется `users`.
+Сейчас есть модуль `src/users`: `UsersModule`, `UsersController`, `UsersService`, модель `User` в `users.model.ts`. Таблица называется `users`.
 
 Модель регистрируется в своём модуле:
 

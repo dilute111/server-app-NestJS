@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
 import { SequelizeModule } from '@nestjs/sequelize';
-import { User } from './user.model.js';
+import { User } from './users.model.js';
 import { UsersController } from './users.controller.js';
 import { UsersService } from './users.service.js';
 
