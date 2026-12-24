@@ -32,7 +32,7 @@ NestJS 12, ESM, Sequelize, PostgreSQL в одном контейнере Docker.
 
 Есть модуль `src/roles`: `RolesModule`, `RolesController`, `RolesService`, модель `Role` в `roles.model.ts`, связующая модель `UserRole` в `user-role.model.ts`. Таблицы называются `roles` и `user_roles`. Контроллер и сервис ролей пока пустые, эндпоинтов ролей ещё нет.
 
-`User` и `Role` связаны многие-ко-многим через `UserRole`. У роли поля `id` и уникальный `name`. У `UserRole` свой `id`, поля `userId` и `roleId`, уникальный индекс на пару `(userId, roleId)`, `timestamps: false`. Составной первичный ключ не использовать.
+`User` и `Role` связаны многие-ко-многим через `UserRole`. У роли поля `id`, уникальный `value` и необязательный `description`. У `UserRole` свой `id`, поля `userId` и `roleId`, уникальный индекс на пару `(userId, roleId)`, `timestamps: false`. Составной первичный ключ не использовать.
 
 Модели регистрируются так:
 
