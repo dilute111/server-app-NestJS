@@ -3,6 +3,7 @@ import { ConfigModule } from '@nestjs/config';
 import { SequelizeModule } from '@nestjs/sequelize';
 import databaseConfig from './config/database.config.js';
 import { UsersModule } from './users/users.module.js';
+import { RolesModule } from './roles/roles.module.js';
 
 @Module({
   imports: [
@@ -13,6 +14,7 @@ import { UsersModule } from './users/users.module.js';
     }),
     SequelizeModule.forRootAsync(databaseConfig.asProvider()),
     UsersModule,
+    RolesModule,
   ],
   controllers: [],
   providers: [],

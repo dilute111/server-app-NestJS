@@ -24,21 +24,33 @@ NestJS 12, ESM, Sequelize, PostgreSQL в одном контейнере Docker.
 
 ## Как собрано приложение
 
-`AppModule` только собирает приложение. Он подключает конфиг и импортирует доменные модули. Своих контроллеров и сервисов у него нет. Учебные `app.controller.ts`, `app.service.ts` и `src/app.controller.spec.ts` удалены.
+`AppModule` только собирает приложение. Он подключает конфиг и импортирует доменные модули `UsersModule` и `RolesModule`. Своих контроллеров и сервисов у него нет. Учебные `app.controller.ts`, `app.service.ts` и `src/app.controller.spec.ts` удалены.
 
 Доменный модуль — одна папка. Его создают через Nest CLI: `nest g module`, затем `nest g controller` и `nest g service` с `--no-spec`. Контроллер до модуля не генерировать: CLI иначе пропишет его в `AppModule`.
 
-Сейчас есть модуль `src/users`: `UsersModule`, `UsersController`, `UsersService`, модель `User` в `users.model.ts`. Таблица называется `users`.
+Сейчас есть модуль `src/users`: `UsersModule`, `UsersController`, `UsersService`, модель `User` в `users.model.ts`, DTO `CreateUserDto`. Таблица называется `users`. Эндпоинты: `POST /users` создаёт пользователя, `GET /users` возвращает список. При создании роль не выдаётся. Назначение роли будет отдельным эндпоинтом позже.
 
-Модель регистрируется в своём модуле:
+Есть модуль `src/roles`: `RolesModule`, `RolesController`, `RolesService`, модель `Role` в `roles.model.ts`, связующая модель `UserRole` в `user-role.model.ts`. Таблицы называются `roles` и `user_roles`. Контроллер и сервис ролей пока пустые, эндпоинтов ролей ещё нет.
+
+`User` и `Role` связаны многие-ко-многим через `UserRole`. У роли поля `id` и уникальный `name`. У `UserRole` свой `id`, поля `userId` и `roleId`, уникальный индекс на пару `(userId, roleId)`, `timestamps: false`. Составной первичный ключ не использовать.
+
+Модели регистрируются так:
 
 ```typescript
-SequelizeModule.forFeature([User])
+// UsersModule
+SequelizeModule.forFeature([User, UserRole])
+
+// RolesModule
+SequelizeModule.forFeature([Role, UserRole])
 ```
+
+`UserRole` регистрируется в обоих модулях. Модель, которая только упомянута в связи и нигде не попала в `forFeature`, `autoLoadModels` не подхватит.
 
 Корневой `src/config/database.config.ts` только описывает подключение к PostgreSQL: хост, порт, пользователь, пароль, имя базы, `autoLoadModels: true`, `models: []`. Доменные модели он не импортирует.
 
 `forFeature` и `autoLoadModels` работают вместе. `forFeature` регистрирует модель в модуле, чтобы её можно было внедрить в сервис. `autoLoadModels` подхватывает такие модели в корневой Sequelize.
+
+Вход и проверка прав пока не подключены. `@nestjs/authentication` и `@nestjs/authorization` не ставить, пока об этом не попросили.
 
 `synchronize` не писать. Пока `autoLoadModels: true` и флаг не задан, `@nestjs/sequelize` сам вызывает `sync()` при старте и создаёт недостающие таблицы. Если `autoLoadModels` выключить, этот автоматический `sync()` тоже пропадёт. Когда появятся миграции, явно поставить `synchronize: false`.
 

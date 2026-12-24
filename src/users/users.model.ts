@@ -1,4 +1,6 @@
-import { Column, DataType, Model, Table } from 'sequelize-typescript';
+import { BelongsToMany, Column, DataType, Model, Table } from 'sequelize-typescript';
+import { Role } from '../roles/roles.model.js';
+import { UserRole } from '../roles/user-role.model.js';
 
 interface UserCreationAttributes {
   email: string;
@@ -7,7 +9,7 @@ interface UserCreationAttributes {
 
 @Table({ tableName: 'users' })
 export class User extends Model<User, UserCreationAttributes> {
-  @Column({ type: DataType.INTEGER, unique: true, autoIncrement: true, primaryKey: true })
+  @Column({ type: DataType.INTEGER, autoIncrement: true, primaryKey: true })
   declare id: number;
 
   @Column({ type: DataType.STRING, unique: true, allowNull: false })
@@ -20,5 +22,8 @@ export class User extends Model<User, UserCreationAttributes> {
   banned: boolean
 
   @Column({ type: DataType.STRING, allowNull: true })
-  banReason: string
+  banReason: string | null
+
+  @BelongsToMany(() => Role, () => UserRole)
+  roles: Role[];
 }
