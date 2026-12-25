@@ -8,6 +8,7 @@ import { RolesController } from './roles.controller.js';
 @Module({
   imports: [SequelizeModule.forFeature([Role, UserRole])],
   providers: [RolesService],
-  controllers: [RolesController]
+  controllers: [RolesController],
+  exports: [RolesService]
 })
 export class RolesModule {}
