@@ -24,13 +24,15 @@ NestJS 12, ESM, Sequelize, PostgreSQL в одном контейнере Docker.
 
 ## Как собрано приложение
 
-`AppModule` только собирает приложение. Он подключает конфиг и импортирует доменные модули `UsersModule` и `RolesModule`. Своих контроллеров и сервисов у него нет. Учебные `app.controller.ts`, `app.service.ts` и `src/app.controller.spec.ts` удалены.
+`AppModule` только собирает приложение. Он подключает конфиг, `AuthenticationModule` и импортирует доменные модули `UsersModule`, `RolesModule` и `AuthModule`. Своих контроллеров и сервисов у него нет. Учебные `app.controller.ts`, `app.service.ts` и `src/app.controller.spec.ts` удалены.
 
 Доменный модуль — одна папка. Его создают через Nest CLI: `nest g module`, затем `nest g controller` и `nest g service` с `--no-spec`. Контроллер до модуля не генерировать: CLI иначе пропишет его в `AppModule`.
 
-Сейчас есть модуль `src/users`: `UsersModule`, `UsersController`, `UsersService`, модель `User` в `users.model.ts`, DTO `CreateUserDto`. Таблица называется `users`. Эндпоинты: `POST /users` создаёт пользователя, `GET /users` возвращает список. При создании роль не выдаётся. Назначение роли будет отдельным эндпоинтом позже.
+Сейчас есть модуль `src/users`: `UsersModule`, `UsersController`, `UsersService`, модель `User` в `users.model.ts`, DTO `CreateUserDto`. Таблица называется `users`. Эндпоинты: `POST /users` создаёт пользователя, `GET /users` возвращает список. При создании пользователю выдаётся роль `USER`. `UsersModule` экспортирует `UsersService`.
 
-Есть модуль `src/roles`: `RolesModule`, `RolesController`, `RolesService`, модель `Role` в `roles.model.ts`, связующая модель `UserRole` в `user-role.model.ts`. Таблицы называются `roles` и `user_roles`. Контроллер и сервис ролей пока пустые, эндпоинтов ролей ещё нет.
+Есть модуль `src/roles`: `RolesModule`, `RolesController`, `RolesService`, модель `Role` в `roles.model.ts`, связующая модель `UserRole` в `user-role.model.ts`. Таблицы называются `roles` и `user_roles`. Эндпоинты: `POST /roles` создаёт роль, `GET /roles/:value` возвращает роль по `value`. `RolesModule` экспортирует `RolesService`.
+
+Есть модуль `src/auth`: `AuthModule`, `AuthController`, `AuthService`. `POST /auth/registration` хеширует пароль, создаёт пользователя и возвращает access token. `POST /auth/login` пока пустой.
 
 `User` и `Role` связаны многие-ко-многим через `UserRole`. У роли поля `id`, уникальный `value` и необязательный `description`. У `UserRole` свой `id`, поля `userId` и `roleId`, уникальный индекс на пару `(userId, roleId)`, `timestamps: false`. Составной первичный ключ не использовать.
 
@@ -50,7 +52,7 @@ SequelizeModule.forFeature([Role, UserRole])
 
 `forFeature` и `autoLoadModels` работают вместе. `forFeature` регистрирует модель в модуле, чтобы её можно было внедрить в сервис. `autoLoadModels` подхватывает такие модели в корневой Sequelize.
 
-Вход и проверка прав пока не подключены. `@nestjs/authentication` и `@nestjs/authorization` не ставить, пока об этом не попросили.
+Вход подключается через `@nestjs/authentication`. `AuthenticationModule.forRoot` стоит в `AppModule`: JWT берёт ключ из `process.env.PRIVATE_KEY!`, срок access token `24h`, refresh token выключен. Ключ лежит в `.development.env` и `.production.env`. Для HS256 ключ не короче 32 байт. `@nestjs/jwt` и `bcryptjs` не ставить. Проверка прав пока не подключена. `@nestjs/authorization` не ставить, пока об этом не попросили. Пока логин не выдаёт токен, текущие контроллеры помечены `@Public()`, иначе глобальный guard закроет все маршруты.
 
 `synchronize` не писать. Пока `autoLoadModels: true` и флаг не задан, `@nestjs/sequelize` сам вызывает `sync()` при старте и создаёт недостающие таблицы. Если `autoLoadModels` выключить, этот автоматический `sync()` тоже пропадёт. Когда появятся миграции, явно поставить `synchronize: false`.
 
@@ -76,6 +78,7 @@ SequelizeModule.forFeature([Role, UserRole])
 - Лишние проверки, фолбэки и обёртки не вносить вместе с запрошенной задачей. Сначала предложить изменение и дождаться согласия; не вносить его без согласия. Саму запрошенную задачу делать сразу.
 - Не писать ленивое создание клиента: `let client; function getClient() { if (client) return client; ... }`. Если нужен один экземпляр на процесс, его создают сразу на уровне модуля. Для этого проекта клиент базы — штатные `SequelizeModule.forRoot` и `forFeature`, не самодельная обёртка. Пример формы для другого ORM, Prisma в проекте нет: `const adapter = new PrismaPg({ connectionString }); export const prisma = new PrismaClient({ adapter });`.
 - Не использовать `as` без необходимости. Если хватает обычного типа, дженерика или вывода, обходиться ими. Если без `as` никак, сначала спросить.
+- Не усложнять простое чтение значения. Пример: ключ уже есть в `process.env`, а вокруг него появляются `ConfigService`, `forRootAsync`, `inject`, `useFactory` и лишний импорт. Так делать не надо: если значение можно взять напрямую, брать напрямую. Тот же принцип для любого похожего случая, не только для этого ключа.
 - Не добавлять проверки редких случаев, если об этом не просили.
 - Не оборачивать в `try/catch`, если ошибку уже обрабатывают выше или отсутствие записи закрыто предыдущим поиском.
 - Не складывать лишние слои и цепочки middleware. Код читается сверху вниз. Если можно проще, делать проще.

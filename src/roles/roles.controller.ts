@@ -1,7 +1,9 @@
 import { Body, Controller, Get, Param, Post } from '@nestjs/common';
 import { RolesService } from './roles.service.js';
 import { CreateRoleDto } from './dto/create-role.dto.js';
+import { Public } from '@nestjs/authentication';
 
+@Public()
 @Controller('roles')
 export class RolesController {
 
